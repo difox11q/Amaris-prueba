@@ -1,0 +1,169 @@
+<div class="container">
+  <h1>Sample Funds Manager</h1>
+
+  <!-- SECCIÓN: Información del Usuario -->
+  <div class="user-info">
+    <h2 *ngIf="!isLoadingUser">Saldo: {{ userBalance | currency:'COP':'symbol':'1.0-0' }}</h2>
+    <div *ngIf="isLoadingUser" class="loading-spinner">Cargando saldo...</div>
+  </div>
+
+  <!-- SECCIÓN: Fondos Disponibles -->
+  <h2>Fondos disponibles</h2>
+  <!-- Formulario rápido para agregar un fondo -->
+    <div class="add-fund-form">
+    <h3>Agregar fondo</h3>
+    <label>Nombre: <input #newName type="text" /></label>
+    <label>Inversión mínima: <input #newBalance type="number" min="0" /></label>
+    <label>Descripción: <input #newDesc type="text" /></label>
+    <button (click)="addFund({ name: newName.value, balance: +newBalance.value, description: newDesc.value })">Agregar</button>
+  </div>
+  <p class="section-description text-enhanced">Elige uno de nuestros fondos disponibles. Asegúrate de tener saldo suficiente antes de suscribirte.</p>
+
+  <div *ngIf="isLoadingFunds" class="loading-container">
+    <div class="loading-spinner">Cargando fondos...</div>
+  </div>
+
+  <!-- FORMULARIO DE INVERSIÓN CON VALIDACIONES -->
+  <form [formGroup]="investmentForm" (ngSubmit)="subscribeToFundWithForm()" *ngIf="!isLoadingFunds && funds.length > 0" class="investment-form">
+    <div class="form-group">
+      <label for="fundSelect">Seleccionar fondo:</label>
+      <select id="fundSelect" formControlName="fundId" class="form-control">
+        <option value="">-- Selecciona un fondo --</option>
+        <option *ngFor="let fund of funds" [value]="fund.id">
+          {{ fund.name }} (Min: {{ fund.balance | currency:'COP':'symbol':'1.0-0' }})
+        </option>
+      </select>
+      <span class="error-text" *ngIf="investmentForm.get('fundId')?.hasError('required') && investmentForm.get('fundId')?.touched">
+        Por favor selecciona un fondo
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label for="investmentAmount">Monto a invertir:</label>
+      <input 
+        id="investmentAmount" 
+        type="number" 
+        formControlName="investmentAmount" 
+        class="form-control"
+        placeholder="Ingresa el monto (1 - 500000)"
+        min="1"
+        max="500000"
+      />
+      <span class="error-text" *ngIf="investmentForm.get('investmentAmount')?.hasError('required') && investmentForm.get('investmentAmount')?.touched">
+        El monto de inversión es requerido
+      </span>
+      <span class="error-text" *ngIf="investmentForm.get('investmentAmount')?.hasError('min')">
+        Inversión mínima: $1
+      </span>
+      <span class="error-text" *ngIf="investmentForm.get('investmentAmount')?.hasError('max')">
+        Inversión máxima: $500.000
+      </span>
+        <span class="hint-text" *ngIf="investmentForm.get('investmentAmount')?.value">
+        Saldo actual: {{ userBalance | currency:'COP':'symbol':'1.0-0' }}
+      </span>
+    </div>
+
+    <button 
+      type="submit" 
+      [disabled]="!investmentForm.valid"
+      class="submit-btn"
+    >
+      Invertir en fondo
+    </button>
+  </form>
+
+  <!-- LISTA DE FONDOS DISPONIBLES (vista alternativa) -->
+  <ul *ngIf="!isLoadingFunds">
+    <li *ngFor="let fund of funds">
+      <h3>{{ fund.name }}</h3>
+      <p>{{ fund.description }}</p>
+      <p><strong>Riesgo:</strong> {{ fund.risk }} | <strong>Retorno esperado:</strong> {{ fund.return }}</p>
+      <p>Inversión mínima: {{ fund.balance | currency:'COP':'symbol':'1.0-0' }}</p>
+      <div class="fund-actions">
+        <button (click)="subscribeToFund(fund.id)" [disabled]="!checkBalance(fund.balance)" class="subscribe-btn">
+          <span *ngIf="!checkBalance(fund.balance)">💰</span>
+          Suscribirse
+        </button>
+        <button (click)="removeFund(fund.id)" class="delete-fund-btn">Eliminar fondo</button>
+      </div>
+    </li>
+  </ul>
+
+  <!-- SECCIÓN: Suscripciones Activas -->
+  <h2>Tus suscripciones</h2>
+  <p class="section-description text-enhanced">Gestiona tus suscripciones activas. Puedes cancelarlas en cualquier momento.</p>
+
+  <div *ngIf="isLoadingUser" class="loading-container">
+    <div class="loading-spinner">Cargando suscripciones...</div>
+  </div>
+
+  <ul *ngIf="!isLoadingUser && userSubscriptions.length > 0; else noSubscriptions">
+    <li *ngFor="let fund of userSubscriptions">
+      <h3>{{ fund.name }}</h3>
+      <p>Invested: {{ fund.balance | currency:'COP':'symbol':'1.0-0' }}</p>
+      <div class="fund-actions">
+        <button (click)="cancelSubscription(fund.id)" class="cancel-btn">Cancelar suscripción</button>
+      </div>
+    </li>
+  </ul>
+  <ng-template #noSubscriptions>
+    <div class="empty-state">
+      <p>📭 No active subscriptions yet.</p>
+      <p>Subscribe to a fund above to get started!</p>
+    </div>
+  </ng-template>
+
+  <!-- SECCIÓN: Historial de Transacciones -->
+  <h2>Historial de transacciones</h2>
+  <button class="clear-btn" (click)="clearTransactionHistory()">Borrar historial</button>
+  <p class="section-description text-enhanced">Ver todas tus actividades de suscripción y cancelación.</p>
+
+  <div *ngIf="isLoadingTransactions" class="loading-container">
+    <div class="loading-spinner">Cargando transacciones...</div>
+  </div>
+
+  <table *ngIf="!isLoadingTransactions && transactionHistory.length > 0; else noHistory">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Fondo</th>
+        <th>Monto</th>
+        <th>Estado</th>
+        <th>Notificación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let transaction of transactionHistory">
+        <td>{{ transaction.date | date:'short' }}</td>
+        <td>{{ transaction.fundName }}</td>
+        <td>{{ transaction.amount | currency:'COP':'symbol':'1.0-0' }}</td>
+        <td>
+          <span [ngClass]="{'status-subscription': transaction.status === 'Subscription', 'status-cancellation': transaction.status === 'Cancellation'}">
+            {{ transaction.status }}
+          </span>
+        </td>
+        <td>{{ transaction.notificationMethod || 'N/A' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #noHistory>
+    <div class="empty-state">
+      <p>📊 Aún no hay transacciones.</p>
+      <p>Tu historial aparecerá aquí después de tu primera suscripción.</p>
+    </div>
+  </ng-template>
+
+  <!-- SECCIÓN: Configuración de Notificaciones -->
+  <div class="notification-methods">
+    <h2>Notificaciones</h2>
+    <label for="notificationMethod" class="text-enhanced">Selecciona método de notificación:</label>
+    <select id="notificationMethod" [(ngModel)]="selectedNotificationMethod">
+      <option *ngFor="let method of notificationMethods" [value]="method">{{ method }}</option>
+    </select>
+  </div>
+
+  <!-- SECCIÓN: Mensajes de Feedback -->
+  <div *ngIf="errorMessage" [ngClass]="{'error-message': errorMessage.toLowerCase().includes('insuf'), 'success-message': !errorMessage.toLowerCase().includes('insuf')}">
+    {{ errorMessage }}
+  </div>
+</div>

@@ -1,0 +1,51 @@
+{
+  "funds": [
+    {
+      "id": "2",
+      "name": "FPV_BTG_PACTUAL_ECOPETROL",
+      "balance": 125000,
+      "description": "FPV - Pactual Ecopetrol",
+      "risk": "Medium",
+      "return": "9-13%"
+    },
+    {
+      "id": "3",
+      "name": "DEUDAPRIVADA",
+      "balance": 50000,
+      "description": "FIC - Deuda Privada",
+      "risk": "Low",
+      "return": "4-6%"
+    },
+    {
+      "id": "4",
+      "name": "FDO-ACCIONES",
+      "balance": 250000,
+      "description": "FIC - Fondo Acciones",
+      "risk": "High",
+      "return": "12-18%"
+    },
+    {
+      "id": 0,
+      "name": "Exito",
+      "balance": 500000,
+      "description": "zapatos",
+      "risk": "Medium",
+      "return": "N/A"
+    }
+  ],
+  "user": {
+    "id": 1,
+    "name": "John Doe",
+    "balance": 500000,
+    "subscriptions": []
+  },
+  "transactions": [
+    {
+      "id": "b044",
+      "date": "2026-01-08T22:29:57.483Z",
+      "fundName": "Exito",
+      "amount": 500000,
+      "status": "Cancellation"
+    }
+  ]
+}

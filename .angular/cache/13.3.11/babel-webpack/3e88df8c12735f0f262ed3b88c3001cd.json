@@ -1,0 +1,1 @@
+{"ast":null,"code":"export const environment = {\n  production: true,\n  apiUrl: 'https://api.btg-funds-manager.com',\n  notificationServiceUrl: 'https://notifications.btg-funds-manager.com'\n};","map":null,"metadata":{},"sourceType":"module"}

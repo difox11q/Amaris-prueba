@@ -1,0 +1,1 @@
+{"ast":null,"code":"export const environment = {\n  production: false,\n  apiUrl: 'http://localhost:3000/api',\n  notificationMethods: ['Email', 'SMS', 'Push Notification'],\n  defaultCurrency: 'BRL'\n};","map":null,"metadata":{},"sourceType":"module"}
